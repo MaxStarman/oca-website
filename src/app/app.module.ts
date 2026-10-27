@@ -19,13 +19,21 @@ import {ContentComponent} from './components/contact-us/content/content.componen
 import {ReactiveFormsModule} from "@angular/forms";
 import {NavMenuComponent} from './components/navigation/nav-menu/nav-menu.component';
 import {environment} from "../enviroments/enviroment";
-import {initializeApp} from "firebase/app";
-import {getAnalytics} from "firebase/analytics";
+import {initializeApp, provideFirebaseApp} from "@angular/fire/app";
+import {getAnalytics, provideAnalytics, ScreenTrackingService} from "@angular/fire/analytics";
+import {getPerformance, providePerformance} from "@angular/fire/performance";
 import {NewsStartPageComponent} from './components/news/news-start-page/news-start-page.component';
-import {getPerformance} from "firebase/performance";
 import {SplashScreenComponent} from './components/spash-screen/splash-screen.component';
 import {LoadingService} from "./services/loading.service";
 import {LoadingPipe} from "./pipes/loading.pipe";
+
+// Only wire up Firebase when a config is present, so the app still runs with placeholder environments.
+const firebaseEnabled = !!environment.firebaseConfig.apiKey;
+const firebaseImports = firebaseEnabled ? [
+    provideFirebaseApp(() => initializeApp(environment.firebaseConfig)),
+    provideAnalytics(() => getAnalytics()),
+    providePerformance(() => getPerformance())
+] : [];
 
 @NgModule({
     declarations: [
@@ -52,22 +60,16 @@ import {LoadingPipe} from "./pipes/loading.pipe";
         YouTubePlayerModule,
         NgOptimizedImage,
         CarouselModule.forRoot(),
-        ReactiveFormsModule
+        ReactiveFormsModule,
+        ...firebaseImports
     ],
     providers: [
         provideAnimations(),
-        LoadingService
+        LoadingService,
+        // Logs a page_view to Analytics on every route change
+        ...(firebaseEnabled ? [ScreenTrackingService] : [])
     ],
     bootstrap: [AppComponent]
 })
 export class AppModule {
-    constructor() {
-        if (environment.firebaseConfig.apiKey && environment.firebaseConfig.appId) {
-            const app = initializeApp(environment.firebaseConfig);
-            getAnalytics(app);
-            getPerformance(app);
-        }
-    }
-
 }
-
