@@ -9,6 +9,9 @@
         "public": "dist/oca-website",
         "ignore": ["firebase.staging.json", "**/.*", "**/node_modules/**"],
         "predeploy": "node scripts/check-firebase-staging.cjs",
+        "headers": [
+            {"source": "**", "headers": [{"key": "X-Robots-Tag", "value": "noindex"}]}
+        ],
         "rewrites": [
             {"source": "/api/instagram", "function": {"functionId": "instagramFeed", "region": "europe-west1"}},
             {"source": "/api/youtube", "function": {"functionId": "youtubeFeed", "region": "europe-west1"}},
