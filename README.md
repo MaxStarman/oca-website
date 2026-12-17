@@ -28,9 +28,29 @@ events.
 
 ## Run locally
 
-Install dependencies with `npm ci`, then run `npm start` and open http://localhost:4200.
-The checked-in configuration starts without Firebase or social API credentials. Firebase analytics is disabled when its configuration is empty; the Instagram and YouTube feeds require valid credentials in `src/enviroments/enviroment.ts`. This file is included in browser builds, so do not put secrets in it. Instagram access tokens require a server-side integration before use on a public site. Restrict any browser-facing YouTube API key by website and API.
+Run `npm ci` and `npm start`, then open http://localhost:4200. Angular's development server does not run the feed APIs, so the social feeds show their fallback state there.
 
-## Vercel
+## Firebase staging
 
-Import the repository as an Angular project. The build command is `npm run build`, and the output directory is `dist/oca-website`. `vercel.json` sends client-side routes to the Angular app. The social feeds and optional Firebase analytics still need appropriate configuration; Vercel environment variables alone are not wired into this Angular build. Angular 16 is old, so verify the build with the Node version configured in Vercel.
+Deploy `feat/design-upgrade` to a separate Firebase project on the Blaze plan. The `staging` alias in `.firebaserc` points to `oca-website-staging`. If you create the staging project under another ID, update that alias. `firebase.staging.json` connects Hosting to the two Cloud Functions and checks the target before deployment. The existing `firebase.json` is used for production Hosting.
+
+Install the Firebase CLI or replace `firebase` in the commands below with `npx firebase-tools`. After signing in with `firebase login`, confirm the staging project in the Firebase console and set its feed credentials interactively.
+
+```sh
+firebase functions:secrets:set INSTAGRAM_ACCESS_TOKEN --project staging
+firebase functions:secrets:set INSTAGRAM_ACCOUNT_ID --project staging
+firebase functions:secrets:set YOUTUBE_API_KEY --project staging
+```
+
+Use staging credentials with their own quota where available. Build and deploy from the design branch.
+
+```sh
+npm ci
+npm ci --prefix functions
+npm run build
+firebase deploy --config firebase.staging.json --project staging --only functions,hosting
+```
+
+Use the Hosting URL printed by the CLI. Check `/news`, `/music`, and both `/api` endpoints. For a local preview, put test values for the same three secrets in the ignored `functions/.secret.local` file, then run `firebase emulators:start --config firebase.staging.json --project demo-oca-staging --only hosting,functions` after building.
+
+Redeploy the functions after rotating a feed secret. Keep credentials in Firebase Secret Manager. The Angular environment files are bundled into the browser.
