@@ -9,10 +9,11 @@ module.exports = async function (req, res) {
         ? {key, id, part: 'snippet'}
         : {key, channelId: 'UCmZl5oAf_0DArAIUyv7PKHg', order: 'date', part: 'snippet', type: 'video', maxResults: '5'});
     try {
-        const response = await fetch(url);
+        const response = await fetch(url, {signal: AbortSignal.timeout(10000)});
         if (!response.ok) return res.status(502).json({error: 'Feed unavailable'});
-        res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=60');
-        return res.status(200).json(await response.json());
+        const feed = await response.json();
+        res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=300');
+        return res.status(200).json(feed);
     } catch {
         return res.status(502).json({error: 'Feed unavailable'});
     }

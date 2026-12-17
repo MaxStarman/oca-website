@@ -1,8 +1,0 @@
-{
-    "outputDirectory": "dist/oca-website",
-    "rewrites": [
-        {"source": "/news/:path*", "destination": "/index.html"},
-        {"source": "/music/:path*", "destination": "/index.html"},
-        {"source": "/contact", "destination": "/index.html"}
-    ]
-}

@@ -28,14 +28,29 @@ events.
 
 ## Run locally
 
-Run `npm ci` and `npm start`, then open http://localhost:4200. Angular's development server does not run the Vercel API functions, so the social feeds show their fallback state there. To test the complete deployment locally, install the Vercel CLI and run `vercel dev` with the environment variables below.
+Run `npm ci` and `npm start`, then open http://localhost:4200. Angular's development server does not run the feed APIs, so the social feeds show their fallback state there.
 
-## Deploy to Vercel
+## Firebase staging
 
-Import the repository as an Angular project. The build command is `npm run build`; output is `dist/oca-website`. The included configuration handles client-side routes. Set these server-side environment variables in the Vercel project for each environment that needs the feeds:
+Deploy `feat/design-upgrade` to a separate Firebase project on the Blaze plan. The `staging` alias in `.firebaserc` points to `oca-website-staging`. If you create the staging project under another ID, update that alias. `firebase.staging.json` connects Hosting to the two Cloud Functions and checks the target before deployment. The existing `firebase.json` is used for production Hosting.
 
-- `YOUTUBE_API_KEY`: a YouTube Data API key, restricted to the required API and appropriate server use.
-- `INSTAGRAM_ACCESS_TOKEN`: a valid token with access to the account's media.
-- `INSTAGRAM_ACCOUNT_ID`: the Instagram account ID.
+Install the Firebase CLI or replace `firebase` in the commands below with `npx firebase-tools`. After signing in with `firebase login`, confirm the staging project in the Firebase console and set its feed credentials interactively.
 
-Redeploy after changing variables. The functions return a fallback error when credentials are missing or an upstream API fails. Tokens expire and require renewal; configure a renewal process. Do not put tokens in Angular environment files: those are bundled into the browser. Firebase analytics is optional and its public web configuration can be supplied in the Angular environment files.
+```sh
+firebase functions:secrets:set INSTAGRAM_ACCESS_TOKEN --project staging
+firebase functions:secrets:set INSTAGRAM_ACCOUNT_ID --project staging
+firebase functions:secrets:set YOUTUBE_API_KEY --project staging
+```
+
+Use staging credentials with their own quota where available. Build and deploy from the design branch.
+
+```sh
+npm ci
+npm ci --prefix functions
+npm run build
+firebase deploy --config firebase.staging.json --project staging --only functions,hosting
+```
+
+Use the Hosting URL printed by the CLI. Check `/news`, `/music`, and both `/api` endpoints. For a local preview, put test values for the same three secrets in the ignored `functions/.secret.local` file, then run `firebase emulators:start --config firebase.staging.json --project demo-oca-staging --only hosting,functions` after building.
+
+Redeploy the functions after rotating a feed secret. Keep credentials in Firebase Secret Manager. The Angular environment files are bundled into the browser.
