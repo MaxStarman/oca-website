@@ -2,7 +2,6 @@ import {Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {catchError, map, shareReplay, tap} from 'rxjs/operators';
 import {Observable, of, throwError} from "rxjs";
-import {environment} from '../../enviroments/enviroment';
 
 
 @Injectable({
@@ -17,9 +16,6 @@ export class YoutubeService {
      */
 
     readonly channelUrl = 'https://www.youtube.com/channel/UCmZl5oAf_0DArAIUyv7PKHg';
-    private channelId = 'UCmZl5oAf_0DArAIUyv7PKHg'
-    private searchUrl = 'https://www.googleapis.com/youtube/v3/search';
-    private videoUrl = 'https://www.googleapis.com/youtube/v3/videos';
     private iframeApiUrl = 'https://www.youtube.com/iframe_api';
     private videos$?: Observable<any[]>;
     private sessionKey = 'youtubeVideos';
@@ -53,12 +49,9 @@ export class YoutubeService {
             // Serve from sessionStorage
             return of(JSON.parse(cachedVideoDetails));
         }
-        if (!environment.youtubeApiKey) {
-            return of(null);
-        }
         // Fetch from API if not cached
-        return this.http.get(this.videoUrl, {
-            params: {key: environment.youtubeApiKey, id: videoId, part: 'snippet'}
+        return this.http.get('/api/youtube', {
+            params: {id: videoId}
         }).pipe(
             tap(response => {
                 sessionStorage.setItem(sessionKey, JSON.stringify(response)); // Cache details
@@ -86,20 +79,7 @@ export class YoutubeService {
             // Serve from sessionStorage
             return of(JSON.parse(cachedData));
         }
-        if (!environment.youtubeApiKey) {
-            return throwError(() => new Error('YouTube API key not configured'));
-        }
-        // Fetch from API if not cached
-        return this.http.get(this.searchUrl, {
-            params: {
-                key: environment.youtubeApiKey,
-                channelId: this.channelId,
-                order: 'date',
-                part: 'snippet',
-                type: 'video',
-                maxResults: '5'
-            }
-        }).pipe(
+        return this.http.get('/api/youtube').pipe(
             tap(response => sessionStorage.setItem(this.sessionKey, JSON.stringify(response)))
         );
     }

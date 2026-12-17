@@ -11,8 +11,5 @@ export const environment: AppEnvironment = {
         messagingSenderId: '',
         appId: '',
         measurementId: ''
-    },
-    youtubeApiKey: '',
-    instagramAccessToken: '',
-    instagramAccId: ''
+    }
 };

@@ -28,9 +28,14 @@ events.
 
 ## Run locally
 
-Install dependencies with `npm ci`, then run `npm start` and open http://localhost:4200.
-The checked-in configuration starts without Firebase or social API credentials. Firebase analytics is disabled when its configuration is empty; the Instagram and YouTube feeds require valid credentials in `src/enviroments/enviroment.ts`. This file is included in browser builds, so do not put secrets in it. Instagram access tokens require a server-side integration before use on a public site. Restrict any browser-facing YouTube API key by website and API.
+Run `npm ci` and `npm start`, then open http://localhost:4200. Angular's development server does not run the Vercel API functions, so the social feeds show their fallback state there. To test the complete deployment locally, install the Vercel CLI and run `vercel dev` with the environment variables below.
 
-## Vercel
+## Deploy to Vercel
 
-Import the repository as an Angular project. The build command is `npm run build`, and the output directory is `dist/oca-website`. `vercel.json` sends client-side routes to the Angular app. The social feeds and optional Firebase analytics still need appropriate configuration; Vercel environment variables alone are not wired into this Angular build. Angular 16 is old, so verify the build with the Node version configured in Vercel.
+Import the repository as an Angular project. The build command is `npm run build`; output is `dist/oca-website`. The included configuration handles client-side routes. Set these server-side environment variables in the Vercel project for each environment that needs the feeds:
+
+- `YOUTUBE_API_KEY`: a YouTube Data API key, restricted to the required API and appropriate server use.
+- `INSTAGRAM_ACCESS_TOKEN`: a valid token with access to the account's media.
+- `INSTAGRAM_ACCOUNT_ID`: the Instagram account ID.
+
+Redeploy after changing variables. The functions return a fallback error when credentials are missing or an upstream API fails. Tokens expire and require renewal; configure a renewal process. Do not put tokens in Angular environment files: those are bundled into the browser. Firebase analytics is optional and its public web configuration can be supplied in the Angular environment files.

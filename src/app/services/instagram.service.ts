@@ -1,7 +1,6 @@
 import {Injectable} from '@angular/core';
 import {HttpClient} from "@angular/common/http";
 import {Observable, of, throwError} from "rxjs";
-import {environment} from "../../enviroments/enviroment";
 import {catchError, map, shareReplay, tap} from "rxjs/operators";
 
 @Injectable({
@@ -10,9 +9,6 @@ import {catchError, map, shareReplay, tap} from "rxjs/operators";
 export class InstagramService {
 
 
-    private apiUrl = 'https://graph.instagram.com/v21.0';
-    private accessToken = environment.instagramAccessToken;
-    private accountId = environment.instagramAccId;
     private sessionKey = 'instagramPosts';
     private posts$?: Observable<any[]>;
 
@@ -43,17 +39,7 @@ export class InstagramService {
             // Serve from sessionStorage
             return of(JSON.parse(cachedData));
         }
-        if (!this.accessToken || !this.accountId) {
-            return throwError(() => new Error('Instagram access token / account id not configured'));
-        }
-        // Fetch from API if not cached
-        return this.http.get(`${this.apiUrl}/${this.accountId}/media`, {
-            params: {
-                fields: 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,children{media_type,media_url,thumbnail_url}',
-                limit: '5',
-                access_token: this.accessToken
-            }
-        }).pipe(
+        return this.http.get('/api/instagram').pipe(
             tap(response => sessionStorage.setItem(this.sessionKey, JSON.stringify(response)))
         );
     }
