@@ -1,0 +1,6 @@
+{
+    "outputDirectory": "dist/oca-website",
+    "rewrites": [
+        {"source": "/(.*)", "destination": "/index.html"}
+    ]
+}

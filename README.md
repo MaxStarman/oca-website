@@ -25,3 +25,12 @@ events.
 - [Firebase](https://firebase.google.com/) configuration for deployment
 - Instagram Graph API and YouTube Data API integrations, with request caching handled in-browser
 
+
+## Run locally
+
+Install dependencies with `npm ci`, then run `npm start` and open http://localhost:4200.
+The checked-in configuration starts without Firebase or social API credentials. Firebase analytics is disabled when its configuration is empty; the Instagram and YouTube feeds require valid credentials in `src/enviroments/enviroment.ts`. This file is included in browser builds, so do not put secrets in it. Instagram access tokens require a server-side integration before use on a public site. Restrict any browser-facing YouTube API key by website and API.
+
+## Vercel
+
+Import the repository as an Angular project. The build command is `npm run build`, and the output directory is `dist/oca-website`. `vercel.json` sends client-side routes to the Angular app. The social feeds and optional Firebase analytics still need appropriate configuration; Vercel environment variables alone are not wired into this Angular build. Angular 16 is old, so verify the build with the Node version configured in Vercel.

@@ -18,11 +18,9 @@ import {ContactStartPageComponent} from './components/contact-us/contact-start-p
 import {ContentComponent} from './components/contact-us/content/content.component';
 import {ReactiveFormsModule} from "@angular/forms";
 import {NavMenuComponent} from './components/navigation/nav-menu/nav-menu.component';
-import {AngularFireModule} from "@angular/fire/compat";
 import {environment} from "../enviroments/enviroment";
-import {AngularFireAnalyticsModule} from "@angular/fire/compat/analytics";
-import {initializeApp} from "@angular/fire/app";
-import {getAnalytics} from "@angular/fire/analytics";
+import {initializeApp} from "firebase/app";
+import {getAnalytics} from "firebase/analytics";
 import {NewsStartPageComponent} from './components/news/news-start-page/news-start-page.component';
 import {getPerformance} from "firebase/performance";
 import {SplashScreenComponent} from './components/spash-screen/splash-screen.component';
@@ -54,9 +52,7 @@ import {LoadingPipe} from "./pipes/loading.pipe";
         YouTubePlayerModule,
         NgOptimizedImage,
         CarouselModule.forRoot(),
-        ReactiveFormsModule,
-        AngularFireModule.initializeApp(environment.firebaseConfig),
-        AngularFireAnalyticsModule
+        ReactiveFormsModule
     ],
     providers: [
         provideAnimations(),
@@ -66,9 +62,12 @@ import {LoadingPipe} from "./pipes/loading.pipe";
 })
 export class AppModule {
     constructor() {
-        const app = initializeApp(environment.firebaseConfig);
-        const analytics = getAnalytics(app);
-        const perf = getPerformance(app);
+        if (environment.firebaseConfig.apiKey && environment.firebaseConfig.appId) {
+            const app = initializeApp(environment.firebaseConfig);
+            getAnalytics(app);
+            getPerformance(app);
+        }
     }
 
 }
+
